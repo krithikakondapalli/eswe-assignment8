@@ -1,0 +1,139 @@
+openapi: 3.0.4
+info:
+  title: Movie Seat Selection API
+  description: This API allows users to view a seat map for a selected movie showing and select
+    seats for reservation. Users can choose a showtime to view available seats, then select their preferred seats for booking.
+  version: 0.1.9
+
+servers:
+  - url: http://api.theaterwebsite.com/v1
+    description: Production server
+  - url: http://staging-api.theaterwebsite.com
+    description: Internal staging server for testing
+
+paths:
+  /showings/{showingId}/seats:
+    get:
+      summary: Returns a seat map for a showing
+      parameters:
+        - in: path
+          name: showingId
+          required: true
+          schema: 
+            type: string
+          description: The movie showing's id.
+      responses:
+        "200": 
+          description: Seat map retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    seatId:
+                      type: string
+                    status:
+                      type: string
+                      enum: [available, reserved]
+        "404":
+          description: Showing not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+    post:
+      summary: Reserve seats from seat map provided.
+      parameters:
+        - in: path
+          name: showingId
+          required: true
+          schema: 
+            type: string
+          description: The movie showing's id.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seats:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Seats successfully reserved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  reservedSeats:
+                    type: array
+                    items:
+                      type: string
+        "400":
+          description: Invalid request or seat unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+    delete:
+      summary: Unreserve seats from seat map provided.
+      parameters:
+        - in: path
+          name: showingId
+          required: true
+          schema: 
+            type: string
+          description: The movie showing's id.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seats:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Seats successfully unreserved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "404":
+          description: Seat reservation not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
